@@ -2,7 +2,7 @@
 
 A 3D tool for planning GPU servers. Pick a chassis, add or remove graphics cards, risers, CPUs, RAM and power supplies, and see total VRAM, TOPS, power, rough cost and estimated token speed for local LLMs.
 
-![Screenshot](docs/screenshot.png)
+![Supermicro AS-4124GS-TNR with eight V100 32GB cards](docs/screenshot.png)
 
 ## Features
 
@@ -13,6 +13,32 @@ A 3D tool for planning GPU servers. Pick a chassis, add or remove graphics cards
 - **Several models at once:** assign each model to the cards you choose
 - **Comparisons:** every server with the same card, and every model on the same hardware
 - **llama.cpp command:** a `llama-server` line that matches your settings
+
+## Screenshots
+
+**Cards outside the chassis:** four MI50s on an external frame, connected to a Fujitsu PRIMERGY RX2540 M4 with riser cables.
+
+![Four MI50 cards on an external frame](docs/external-cards.png)
+
+**Model settings:** choose the quant, the cards each model uses, context, KV cache and what moves to RAM. The `llama-server` command updates with them.
+
+<img src="docs/model-settings.png" alt="Model settings, card assignment, speed by quant and the llama.cpp command" width="640">
+
+**Every model on the same hardware**
+
+![Estimated token speed of every model on eight V100 32GB cards](docs/model-comparison.png)
+
+**Every server with the same card**
+
+![Total VRAM and token speed of every server filled with V100 32GB cards](docs/server-comparison.png)
+
+**Rear view of the RX2540 M4 with two risers and two V100s**
+
+![Rear view of the RX2540 M4](docs/rear-view.png)
+
+**Dark theme and phone layout**
+
+<img src="docs/dark-theme.png" alt="Dark theme with a Gigabyte G292-Z20" width="68%"> <img src="docs/phone.png" alt="Phone layout with a Dell PowerEdge R740" width="21%">
 
 ## Run it
 
