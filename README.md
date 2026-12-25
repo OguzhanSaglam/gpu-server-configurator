@@ -107,6 +107,10 @@ mycard: { n: 'Card name', v: 24, bw: 900, tops: 200, w: 250, k: 'fh', len: 267, 
 
 To add a server, copy a similar entry in the `SV` object in `js/servers.js`. `bays()` builds 2U chassis with risers, `grid()` builds chassis with fixed GPU positions, and `row8` builds 4U chassis with 8 cards.
 
+## License
+
+[MIT](LICENSE). The bundled libraries keep their own licenses, listed below.
+
 ## Third-party components
 
 - [three.js](https://threejs.org) r147, MIT (`vendor/three/LICENSE`)
