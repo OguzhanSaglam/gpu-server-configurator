@@ -1,0 +1,40 @@
+const base = {
+  ...hw('rx'),
+  dgb: 32,
+  pl: 100,
+  m: 11,
+  q: 'Q4_K_M',
+  ctx: 8192,
+  kv: 1,
+  kvl: 'gpu',
+  fill: 25,
+  ng: 'disk',
+  nq: 'auto',
+  cp: 35,
+  ca: 3,
+  cl: 48,
+  ck: 100,
+  ct: 0,
+  qg: 20,
+  off: 'auto',
+  gl: 20,
+  use: null,
+  jobs: [],
+  j: 0,
+};
+const PRE = {
+  'Empty chassis': {},
+  '2× V100 32GB': { r: { rr: 1, rl: 1 }, cards: { 4: 'v100', 10: 'v100' }, pl: 60 },
+  '2× P40': { r: { rr: 1, rl: 1 }, cards: { 4: 'p40', 10: 'p40' }, pl: 60, m: 4 },
+  'No riser, 2× SFF': { cards: { 3: 'sff', 9: 'sff' }, m: 4 },
+  'No riser, 4× T4': { cards: { 3: 't4', 8: 't4', 9: 't4', 2: 't4' } },
+  'External 2× 3090': { cards: { 'x3-0': 'r3090', 'x9-0': 'r3090' }, m: 4 },
+  'External 4× MI50': { cards: { 'x3-0': 'mi50', 'x9-0': 'mi50', 'x8-0': 'mi50', 'x2-0': 'mi50' }, m: 8, q: 'Q3_K_M' },
+  'External 2× Dual B60': { cards: { 'x3-0': 'b60d', 'x9-0': 'b60d' }, m: 5 },
+};
+const $ = (i) => document.getElementById(i),
+  f = (x, d = 0) => x.toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d });
+const copy = (o) => JSON.parse(JSON.stringify(o));
+let S = { ...copy(base), ...copy(PRE['2× V100 32GB']) },
+  hist = [],
+  sel = null;

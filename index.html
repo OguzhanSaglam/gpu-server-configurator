@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>GPU Server Configurator</title>
+    <meta name="description" content="Build a GPU server in 3D and see VRAM, power, cost and estimated token speed for local LLMs." />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>GPU Server Configurator</h1>
+      <label id="svl">Server<select id="srv"></select></label>
+      <div id="presets"></div>
+    </header>
+    <main>
+      <section aria-label="3D server">
+        <div id="stage">
+          <p id="hint">
+            Pick a card below, then click a glowing orange spot: a slot in the chassis or the external frame. Click an installed part to
+            remove it.
+          </p>
+          <div id="cam"><button data-c="iso">Angle</button><button data-c="top">Top</button><button data-c="rear">Rear</button></div>
+          <p id="mini"></p>
+          <div id="tip"></div>
+          <div id="toast" role="status"></div>
+        </div>
+        <p class="note" id="svn" style="margin-top: 10px"></p>
+        <div class="bar">
+          <h2>Graphics cards</h2>
+          <button id="auto" disabled>Install inside</button><button id="full" disabled>Fill chassis</button
+          ><button id="out" disabled>Install outside</button><button id="undo" disabled>Undo</button
+          ><button id="clear">Remove all cards</button>
+        </div>
+        <div id="flt">
+          <label
+            >Show<select id="ff">
+              <option value="all">All cards</option>
+              <option value="16">16 GB cards</option>
+              <option value="24">24 GB and up</option>
+              <option value="cheap">Under $400</option>
+              <option value="old">Older data center cards</option>
+              <option value="lp">Low-profile (T4, SFF)</option>
+              <option value="NVIDIA">NVIDIA</option>
+              <option value="AMD">AMD</option>
+              <option value="Intel">Intel</option>
+            </select></label
+          ><label
+            >Sort by<select id="fs">
+              <option value="usd">Price</option>
+              <option value="gb">Price per GB</option>
+              <option value="v">VRAM</option>
+              <option value="bw">Estimated speed</option>
+            </select></label
+          >
+        </div>
+        <div id="tray"></div>
+        <div class="bar"><h2>Chassis and core parts</h2></div>
+        <div id="base">
+          <div id="ris" style="display: contents"></div>
+          <label>CPU model<select id="cpu"></select></label>
+          <label>CPU count<select id="cpuN"></select></label>
+          <label>DIMMs per CPU<select id="dimm"></select></label>
+          <label
+            >DIMM size<select id="dgb">
+              <option value="16">16 GB</option>
+              <option value="32">32 GB</option>
+              <option value="64">64 GB</option>
+            </select></label
+          >
+          <label>PSU wattage<select id="psu"></select></label>
+          <label>PSU count<select id="psuN"></select></label>
+        </div>
+        <div class="bar"><h2>Slots and external connections</h2></div>
+        <div id="base2"></div>
+        <div id="slots"></div>
+      </section>
+      <aside id="panel" aria-label="Results">
+        <div id="jobs"></div>
+        <div>
+          <p class="note" id="mname"></p>
+          <p id="big"></p>
+          <p id="where"></p>
+        </div>
+        <div class="kp" id="kp"></div>
+        <label>Model<select id="model"></select></label>
+        <div>
+          <label>Quant<select id="quant"></select></label
+          ><label id="qgw" style="margin-top: 10px"
+            >GGUF file size (GB, without the N-gram table)<input type="number" id="qg" min="0.1" max="2000" step="0.1"
+          /></label>
+          <p class="note" id="qn" style="margin-top: 6px"></p>
+        </div>
+        <div>
+          <h2 style="margin-bottom: 8px">Which card should it run on?</h2>
+          <div id="use"></div>
+        </div>
+        <div id="cust">
+          <label>Parameters (B)<input type="number" id="cp" min="0.5" max="2000" value="35" /></label
+          ><label>Active (B)<input type="number" id="ca" min="0.5" max="2000" value="3" /></label
+          ><label>Layers<input type="number" id="cl" min="4" max="200" value="48" /></label
+          ><label>KV, KB/token<input type="number" id="ck" min="0" max="2000" value="100" /></label
+          ><label>N-gram, GB<input type="number" id="ct" min="0" max="1000" value="0" /></label>
+        </div>
+        <div class="two">
+          <label>Context<select id="ctx"></select></label
+          ><label
+            >Context in use<select id="fill">
+              <option value="0">Empty</option>
+              <option value="10">10%</option>
+              <option value="25">25%</option>
+              <option value="50">50%</option>
+              <option value="75">75%</option>
+              <option value="100">100%</option>
+            </select></label
+          >
+          <label
+            >KV cache quant<select id="kv">
+              <option value="1">FP16</option>
+              <option value="0.53">Q8_0</option>
+              <option value="0.344">Q5_0</option>
+              <option value="0.281">Q4_0</option>
+            </select></label
+          ><label
+            >KV cache location<select id="kvl">
+              <option value="gpu">On the card</option>
+              <option value="ram">RAM</option>
+            </select></label
+          >
+          <label
+            >N-gram table location<select id="ng">
+              <option value="disk">Disk (SSD)</option>
+              <option value="ram">RAM</option>
+              <option value="vram">VRAM</option>
+            </select></label
+          ><label
+            >N-gram table quant<select id="nq">
+              <option value="auto">As shipped</option>
+              <option value="q4">Q4</option>
+              <option value="q5">Q5</option>
+              <option value="q8">Q8 / FP8</option>
+              <option value="f16">BF16</option>
+            </select></label
+          >
+        </div>
+        <div>
+          <h2 style="margin-bottom: 8px">What doesn't fit on the card</h2>
+          <label
+            >Where should it go?<select id="off">
+              <option value="auto">Automatic: run the rest from RAM</option>
+              <option value="moe">MoE: only move experts to RAM</option>
+              <option value="man">Let me choose the layer count</option>
+              <option value="none">Don't use RAM, fail if it doesn't fit</option>
+            </select></label
+          >
+          <label id="glw" style="margin-top: 10px"><span id="glt"></span><input type="range" id="gl" min="0" max="40" step="1" /></label>
+        </div>
+        <div>
+          <div id="mem" aria-hidden="true"></div>
+          <p class="note" id="memt" style="margin-top: 6px"></p>
+        </div>
+        <div>
+          <h2 style="margin-bottom: 6px">Speed by quant</h2>
+          <div id="quants"></div>
+        </div>
+        <div>
+          <h2 style="margin-bottom: 6px">llama.cpp command</h2>
+          <pre id="cmd"></pre>
+          <button id="copy">Copy</button>
+        </div>
+        <div>
+          <label
+            ><span>GPU power limit: <span id="plv" style="color: var(--ink)"></span></span
+            ><input type="range" id="pl" min="50" max="100" step="5"
+          /></label>
+          <div id="pw"></div>
+          <p class="note" id="pwt" style="margin-top: 6px"></p>
+        </div>
+        <ul id="warn"></ul>
+      </aside>
+    </main>
+    <section class="band">
+      <div class="in">
+        <h2>Every model on this hardware</h2>
+        <p class="note" id="alln"></p>
+        <div id="all"></div>
+      </div>
+    </section>
+    <section class="band" style="background: var(--bg)">
+      <div class="in">
+        <h2>Every server with the same card</h2>
+        <p class="note" id="cmpn"></p>
+        <div id="cmp"></div>
+      </div>
+    </section>
+    <details>
+      <summary>How is this calculated, and how reliable is it?</summary>
+      <p>
+        <b>Token speed</b> is an estimate, not a measurement. The weights read for each token are divided by 72% of the card's memory
+        bandwidth, and a fixed delay is added. These factors were fitted to published V100 and P40 tests: 109 token/s on a V100 and 47 on a
+        P40 for Qwen3 8B, 31.7 and 12.4 for Qwen3 32B, and 74.7 for gpt-oss-120b on two V100s. A few published tests were also used for the
+        MI50, R9700 and Arc B60/B70; the B65 is derived from the B60 and B70. Expect about ±30% on cards other than the V100 and P40, and
+        more when a model spills into RAM.
+      </p>
+      <p>
+        <b>TOPS</b> is converted to one scale for every card: INT8 without sparsity, or FP16 on the P100 and V100, which are weak at INT8.
+        Figures that vendors quote as FP4 with sparsity are divided by 4. TOPS speeds up prompt processing; token generation depends mostly
+        on memory bandwidth. The CPU is not included.
+      </p>
+      <p>
+        <b>Speed assumptions:</b> one user, llama.cpp, a lightly filled context. A model that fits on one card runs on the fastest one;
+        otherwise its layers are split across cards. So a second card adds capacity, but usually not speed for a single user.
+      </p>
+      <p>
+        <b>N-gram table:</b> Qwen4 and DeepSeek V4.1 each carry a large lookup table. It can sit on disk, in RAM or in VRAM. Only a tiny
+        part is read per token, so leaving it on disk is reasonable. The estimate adds 0.4 ms per token for disk, which is an assumption.
+      </p>
+      <p>
+        <b>Offloading to RAM:</b> the automatic setting tries two ways and picks the faster: moving whole layers, or moving only the experts
+        of MoE models. The non-expert part is assumed to be 7% of the weights and 40% of the data read per token. The numbers in the command
+        are starting points; if you run out of VRAM, keep 1-2 fewer layers on the card. To pick specific cards, add <code>--device</code>;
+        <code>llama-server --list-devices</code> shows their names.
+      </p>
+      <p><b>Several models:</b> models are placed in order. The first one takes its space and the next uses the VRAM that is left.</p>
+      <p>
+        <b>Context and KV:</b> KV is reserved for the whole context you choose. The fuller it is, the more data is read per token. Qwen4
+        uses sparse attention, so this effect is ignored for it. The KV sizes of Qwen4 and DeepSeek V4.1 are published figures (20 KB and
+        890 bytes per token); the one for Qwen3.8 27B is an estimate.
+      </p>
+      <p>
+        <b>Quant sizes:</b> published sizes are used for Qwen4, DeepSeek V4.1 and gpt-oss; sizes marked with ~ are estimated from bits per
+        weight. If your GGUF differs, choose Custom under Quant and enter its size. Speedups such as MTP are not included.
+      </p>
+      <p>
+        <b>Cards:</b> speeds for older and less common cards are derived from their specs and were not tested. The "Cheapest" label only
+        compares cards with a known price.
+      </p>
+      <p>
+        <b>Servers:</b> maximum card counts, PSUs and memory channels are based on vendor documents. Which cards are officially supported
+        depends on the chassis version, risers and BIOS, so check the documentation for your exact model before buying. GPU risers, fan kits
+        and power cables are not in the price (except the RX2540 risers). PCIe generation is ignored: with layer splitting it barely affects
+        token speed, but it does affect model loading.
+      </p>
+      <p>
+        <b>External connections</b> show a theoretical maximum. Splitting a slot needs BIOS support. It is not confirmed that the M.2
+        sockets of the RX2540 carry PCIe; Fujitsu only lists SATA modules. The board and BIOS may not handle this many cards.
+      </p>
+      <p>
+        <b>The 3D model</b> is schematic: sizes are close to real, but slot layout, the external frame and cables are not copied from
+        service manuals. In the SR670 the cards actually sit at the front. Card prices are US used and retail prices from December 2026.
+        Server prices are the lowest used listing found, and the CPUs and RAM included vary by listing. Tax and shipping are not included.
+      </p>
+    </details>
+    <script src="vendor/three/three.min.js"></script>
+    <script src="vendor/three/OrbitControls.js"></script>
+    <script src="js/cards.js"></script>
+    <script src="js/servers.js"></script>
+    <script src="js/models.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/rules.js"></script>
+    <script src="js/performance.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/scene.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>
